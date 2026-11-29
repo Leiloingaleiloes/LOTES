@@ -82,6 +82,15 @@
    }
   ]
  },
+ "20": {
+  "fotos": [],
+  "videos": [
+   {
+    "src": "midia/lote-20/video-4ede8f6c.mp4",
+    "capa": "midia/lote-20/video-4ede8f6c-capa.jpg"
+   }
+  ]
+ },
  "23": {
   "fotos": [
    {
