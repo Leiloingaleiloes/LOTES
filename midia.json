@@ -6,6 +6,11 @@
     "mini": "midia/lote-03/foto-0d59074c-mini.jpg"
    }
   ],
-  "videos": []
+  "videos": [
+   {
+    "src": "midia/lote-03/video-3d854837.mov",
+    "capa": "midia/lote-03/video-3d854837-capa.jpg"
+   }
+  ]
  }
 }
