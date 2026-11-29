@@ -53,5 +53,14 @@
     "capa": "midia/lote-18/video-e3e3b3ce-capa.jpg"
    }
   ]
+ },
+ "30": {
+  "fotos": [],
+  "videos": [
+   {
+    "src": "midia/lote-30/video-b3226302.mp4",
+    "capa": "midia/lote-30/video-b3226302-capa.jpg"
+   }
+  ]
  }
 }
