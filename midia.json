@@ -12,5 +12,14 @@
     "capa": "midia/lote-03/video-3d854837-capa.jpg"
    }
   ]
+ },
+ "12": {
+  "fotos": [],
+  "videos": [
+   {
+    "src": "midia/lote-12/video-bfec7854.mp4",
+    "capa": "midia/lote-12/video-bfec7854-capa.jpg"
+   }
+  ]
  }
 }
