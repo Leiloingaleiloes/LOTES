@@ -22,6 +22,15 @@
    }
   ]
  },
+ "4": {
+  "fotos": [],
+  "videos": [
+   {
+    "src": "midia/lote-04/video-fc72f438.mov",
+    "capa": "midia/lote-04/video-fc72f438-capa.jpg"
+   }
+  ]
+ },
  "11": {
   "fotos": [
    {
