@@ -4,7 +4,7 @@
   var RAW = "https://raw.githubusercontent.com/Leiloingaleiloes/LOTES/main/";
   var ZAP = "5542998737705";
   var SITE = "https://leiloingaleiloes.github.io/LOTES/";
-  var EVENTO = "Leilão Especial Fim de Ano – Gado de Corte – Guaraniaçu";
+  var EVENTO = "Leilão Especial Fim de Ano – Cantagalo-PR";
   var PG_LOTE = document.body.getAttribute("data-lote") || "lote.html";
   var PG_INICIO = document.body.getAttribute("data-inicio") || "./";
   /* modo demonstração: lotes fictícios da pasta demo/ */
@@ -209,19 +209,24 @@
   /* ---------- página inicial ---------- */
   window.montarInicio = function () {
     var pLotes = document.getElementById("p-lotes"), pOrdem = document.getElementById("p-ordem");
-    ligarAbas();
     estado().then(function (e) {
       if (e.encerrado) { telaEncerrado(e); if (e.proximo) bannerYT(isoBr(e.proximo.data)); return; }
       montarInicioAberto(pLotes, pOrdem);
-      buscar("leilao.json").then(function (t) { try { bannerYT(isoBr(JSON.parse(t).data)); } catch (er) {} });
+      Promise.all([buscar("leilao.json"), DEMO ? "" : buscar("ordem-oficial.json")]).then(function (r) {
+        var l = {}, o = {};
+        try { l = JSON.parse(r[0] || "{}") || {}; } catch (er) {}
+        try { o = JSON.parse(r[1] || "{}") || {}; } catch (er) {}
+        bannerYT(isoBr(l.data));
+        /* a aba só existe com o PDF oficial DESTE leilão, enviado pelo Lotes ADM */
+        if (o.arquivo && o.data && o.data === l.data) ligarOrdem(pOrdem, o, l.nome || "");
+      });
     });
   };
   function montarInicioAberto(pLotes, pOrdem) {
-    Promise.all([carregar(), buscar(DEMO + "ordem.txt"), DEMO ? "" : buscar("videos.json")]).then(function (res) {
-      var b = res[0], vids = blocoVideos(res[2]);
+    Promise.all([carregar(), DEMO ? "" : buscar("videos.json")]).then(function (res) {
+      var b = res[0], vids = blocoVideos(res[1]);
       var cont = document.getElementById("n-lotes");
       if (cont) cont.textContent = b.lista.length ? b.lista.length : "";
-      pOrdem.innerHTML = montarOrdem(b, res[1]);
       if (!b.lista.length) {
         pLotes.innerHTML = vids || '<div class="vazio"><b>Os lotes aparecem aqui em breve.</b><span>As fotos e os vídeos são publicados nos dias antes do leilão.</span></div>';
         return;
@@ -321,30 +326,63 @@
     aplicar();
   }
 
-  function montarOrdem(b, txt) {
-    var ordem = (txt || "").split(/[\s,;]+/).map(function (x) { return parseInt(x, 10); }).filter(function (n) { return n > 0; });
-    if (!ordem.length) {
-      return '<div class="vazio"><b>A ordem de entrada sai perto do dia do leilão.</b><span>Volte aqui mais tarde.</span></div>';
-    }
-    var itens = ordem.map(function (n, k) {
-      var d = b.dados[n] || {}, tem = b.lista.indexOf(n) > -1;
-      var corpo = '<i>' + (k + 1) + "º</i><div><b>Lote " + n + "</b><span>" + esc(resumo(d)) + "</span></div>" +
-        (tem ? '<em aria-hidden="true">›</em>' : "");
-      return "<li>" + (tem ? '<a href="' + linkLote(n) + '">' + corpo + "</a>" : '<div class="sl">' + corpo + "</div>") + "</li>";
-    }).join("");
-    return '<div class="ordem-topo"><p>Ordem em que os lotes entram na pista. Toque para ver fotos e vídeo.</p>' +
-      '<div class="acoes"><a class="bt" href="ordem-de-entrada.pdf?v=1122b" data-dl="ordem-de-entrada.pdf" download>' + I.pdf + "Baixar PDF</a>" +
-      '<a class="bt sec" href="ordem-de-entrada.pdf?v=1122b" target="_blank" rel="noopener">Abrir</a>' +
-      '<a class="bt sec" href="' + zapEnviar("Ordem de entrada na pista – " + EVENTO + "\n" + SITE + "ordem-de-entrada.pdf") +
+  /* ---------- ordem de entrada: só o PDF oficial (a sugestão do ADM nunca aparece aqui) ---------- */
+  function montarOrdem(o, nome) {
+    var arq = esc(o.arquivo);
+    return '<div class="ordem-topo"><p>Ordem oficial em que os lotes entram na pista.</p>' +
+      '<div class="acoes"><a class="bt" href="' + arq + '" data-dl="ordem-de-entrada.pdf" download>' + I.pdf + "Baixar PDF</a>" +
+      '<a class="bt sec" href="' + arq + '" target="_blank" rel="noopener">Abrir</a>' +
+      '<a class="bt sec" href="' + zapEnviar("Ordem de entrada na pista" + (nome ? " – " + nome : "") + "\n" + SITE + o.arquivo) +
       '" target="_blank" rel="noopener">' + I.zap + "Enviar</a></div></div>" +
-      '<ol class="ordem">' + itens + "</ol>";
+      '<div class="ordem-pdf" id="ordem-pdf"></div>';
   }
 
-  function ligarAbas() {
+  var PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/";
+  /* mostra as folhas do PDF na própria tela; se não der, ficam os botões de abrir e baixar */
+  function desenharOrdem(box, o) {
+    if (!box || box.dataset.ok) return;
+    box.dataset.ok = "1";
+    box.innerHTML = '<p class="ordem-st">Carregando a ordem de entrada…</p>';
+    function falhou() { delete box.dataset.ok; box.innerHTML = '<p class="ordem-st">Toque em “Abrir” para ver a ordem de entrada.</p>'; }
+    function desenhar() {
+      var lib = window.pdfjsLib;
+      lib.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.js";
+      fetch(RAW + o.arquivo).then(function (r) { if (!r.ok) throw r; return r.arrayBuffer(); })
+        .catch(function () { return fetch(o.arquivo).then(function (r) { if (!r.ok) throw r; return r.arrayBuffer(); }); })
+        .then(function (buf) { return lib.getDocument({ data: buf, isEvalSupported: false }).promise; })
+        .then(function (doc) {
+          var fila = Promise.resolve();
+          box.innerHTML = "";
+          for (var p = 1; p <= Math.min(doc.numPages, 12); p++) (function (p) {
+            fila = fila.then(function () { return doc.getPage(p); }).then(function (pg) {
+              var larg = pg.getViewport({ scale: 1 }).width;
+              var vp = pg.getViewport({ scale: Math.min(1600, (box.clientWidth || 360) * (window.devicePixelRatio || 1)) / larg });
+              var c = document.createElement("canvas");
+              c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+              c.setAttribute("aria-label", "Ordem de entrada, página " + p);
+              box.appendChild(c);
+              return pg.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+            });
+          })(p);
+          return fila;
+        }).catch(falhou);
+    }
+    if (window.pdfjsLib) return desenhar();
+    var sc = document.createElement("script");
+    sc.src = PDFJS + "pdf.min.js"; sc.onload = desenhar; sc.onerror = falhou;
+    document.head.appendChild(sc);
+  }
+
+  function ligarOrdem(pOrdem, o, nome) {
+    var barra = document.querySelector(".abas");
+    if (!pOrdem || !barra) return;
+    pOrdem.innerHTML = montarOrdem(o, nome);
+    barra.hidden = false;
     var abas = [].slice.call(document.querySelectorAll("[data-aba]"));
-    function mostrar(nome, rolar) {
-      abas.forEach(function (a) { a.setAttribute("aria-current", a.dataset.aba === nome ? "page" : "false"); });
-      ["lotes", "ordem"].forEach(function (p) { document.getElementById("p-" + p).hidden = p !== nome; });
+    function mostrar(qual, rolar) {
+      abas.forEach(function (a) { a.setAttribute("aria-current", a.dataset.aba === qual ? "page" : "false"); });
+      ["lotes", "ordem"].forEach(function (p) { document.getElementById("p-" + p).hidden = p !== qual; });
+      if (qual === "ordem") desenharOrdem(document.getElementById("ordem-pdf"), o);
       if (rolar) {
         var alvo = document.getElementById("conteudo");
         if (alvo.getBoundingClientRect().top < 0) alvo.scrollIntoView();
