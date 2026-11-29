@@ -246,5 +246,14 @@
     "capa": "midia/lote-30/video-b3226302-capa.jpg"
    }
   ]
+ },
+ "32": {
+  "fotos": [],
+  "videos": [
+   {
+    "src": "midia/lote-32/video-70366a7c.mov",
+    "capa": "midia/lote-32/video-70366a7c-capa.jpg"
+   }
+  ]
  }
 }
