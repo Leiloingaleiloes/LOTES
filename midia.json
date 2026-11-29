@@ -103,7 +103,12 @@
     "mini": "midia/lote-23/foto-20fc7d1d-mini.jpg"
    }
   ],
-  "videos": []
+  "videos": [
+   {
+    "src": "midia/lote-23/video-eabb2fe6.mp4",
+    "capa": "midia/lote-23/video-eabb2fe6-capa.jpg"
+   }
+  ]
  },
  "24": {
   "fotos": [
