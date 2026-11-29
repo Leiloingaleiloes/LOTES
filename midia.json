@@ -55,7 +55,12 @@
   ]
  },
  "25": {
-  "fotos": [],
+  "fotos": [
+   {
+    "src": "midia/lote-25/foto-275ce21b.jpg",
+    "mini": "midia/lote-25/foto-275ce21b-mini.jpg"
+   }
+  ],
   "videos": [
    {
     "src": "midia/lote-25/video-e0c47d4d.mp4",
