@@ -14,7 +14,12 @@
   ]
  },
  "12": {
-  "fotos": [],
+  "fotos": [
+   {
+    "src": "midia/lote-12/foto-d6954cbc.jpg",
+    "mini": "midia/lote-12/foto-d6954cbc-mini.jpg"
+   }
+  ],
   "videos": [
    {
     "src": "midia/lote-12/video-bfec7854.mp4",
