@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Vídeo dos lotes · Leiloingá</title>
+<style>body{margin:0;font-family:system-ui,sans-serif;background:#0E1410;color:#fff;text-align:center;padding:16px}
+button,a.b{display:block;box-sizing:border-box;width:100%;max-width:420px;margin:12px auto;padding:20px;border:0;border-radius:14px;font:700 19px system-ui;text-decoration:none}
+button{background:#25D366;color:#062b12}button:disabled{background:#456;color:#cde}a.b{background:#fff;color:#0E1410}
+video{width:100%;max-width:420px;max-height:55vh;border-radius:12px}</style></head><body>
+<h2>Machos e fêmeas</h2>
+<button id="z" disabled>Preparando o vídeo…</button>
+<video src="juntos/machos-e-femeas.mp4" controls playsinline preload="metadata"></video>
+<a class="b" href="juntos/machos-e-femeas.mp4" download="Leiloinga-machos-e-femeas.mp4">Baixar o vídeo</a>
+<p id="s"></p>
+<script>
+var z=document.getElementById("z"),s=document.getElementById("s"),arq=null;
+fetch("juntos/machos-e-femeas.mp4").then(function(r){if(!r.ok)throw 0;
+  var t=+r.headers.get("content-length")||40371012,l=r.body.getReader(),p=[],n=0;
+  return (function ler(){return l.read().then(function(x){if(x.done)return new File(p,"Leiloinga-machos-e-femeas.mp4",{type:"video/mp4"});
+    p.push(x.value);n+=x.value.length;z.textContent="Preparando o vídeo… "+Math.min(99,Math.round(n/t*100))+"%";return ler();});})();
+}).then(function(f){arq=f;
+  if(navigator.canShare&&navigator.canShare({files:[f]})){z.disabled=false;z.textContent="Mandar no WhatsApp";}
+  else{z.textContent="Use “Baixar o vídeo”";s.textContent="Este navegador não envia o arquivo direto. Abra no Safari ou no Chrome.";}
+}).catch(function(){z.textContent="Não carregou. Atualize a página.";});
+z.onclick=function(){navigator.share({files:[arq]}).catch(function(e){if(e.name!=="AbortError")s.textContent="Não abriu o envio. Toque em “Baixar o vídeo”.";});};
+</script></body></html>
