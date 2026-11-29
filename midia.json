@@ -31,6 +31,15 @@
    }
   ]
  },
+ "5": {
+  "fotos": [],
+  "videos": [
+   {
+    "src": "midia/lote-05/video-fe5a41a0.mov",
+    "capa": "midia/lote-05/video-fe5a41a0-capa.jpg"
+   }
+  ]
+ },
  "11": {
   "fotos": [
    {
