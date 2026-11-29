@@ -76,6 +76,15 @@
    }
   ]
  },
+ "10": {
+  "fotos": [],
+  "videos": [
+   {
+    "src": "midia/lote-10/video-69400cbb.mov",
+    "capa": "midia/lote-10/video-69400cbb-capa.jpg"
+   }
+  ]
+ },
  "11": {
   "fotos": [
    {
