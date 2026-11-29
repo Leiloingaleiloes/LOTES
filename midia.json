@@ -58,6 +58,15 @@
    }
   ]
  },
+ "8": {
+  "fotos": [],
+  "videos": [
+   {
+    "src": "midia/lote-08/video-5de92a34.mov",
+    "capa": "midia/lote-08/video-5de92a34-capa.jpg"
+   }
+  ]
+ },
  "11": {
   "fotos": [
    {
