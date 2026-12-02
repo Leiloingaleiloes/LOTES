@@ -2,7 +2,9 @@
 """Junta os vídeos dos lotes em vídeos grandes, em boa resolução (1080p).
 
 Pedido pelo botão "Juntar vídeos" do Lotes ADM (grava pedido-videos.json; a rotina do GitHub roda).
-Gera três jogos de vídeo:
+O pedido pode trazer "conjuntos" (lista com "machos", "femeas" e/ou "todos"); sem a lista, faz os três.
+Cada botão do Lotes ADM pede só o que precisa, e o que não foi pedido continua como estava.
+Gera até três jogos de vídeo:
   - machos : só os machos
   - femeas : só as fêmeas
   - todos  : todos os lotes, primeiro os MACHOS e depois as FÊMEAS
@@ -114,15 +116,22 @@ def git(*args, check=True):
     return subprocess.run(["git", *args], cwd=RAIZ, check=check)
 
 
-def salvar_em_etapas():
+def so_conjuntos(conj):
+    return re.compile(r"^(" + "|".join(conj) + r")(-\d+)?\.mp4$")
+
+
+def salvar_em_etapas(conj):
     """No GitHub: manda um vídeo por vez (um envio único de mais de 500 MB costuma falhar).
     O que sobrar (status.json e vídeos apagados) o passo "Salvar" da rotina manda depois."""
     git("config", "user.name", "github-actions[bot]")
     git("config", "user.email", "41898333+github-actions[bot]@users.noreply.github.com")
+    pedidos = so_conjuntos(conj)
     for f in sorted(os.listdir(SAIDA)):
-        if not ANTIGOS.match(f):
+        if not pedidos.match(f):
             continue
         git("add", f"juntos/{f}")
+        if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=RAIZ).returncode == 0:
+            continue
         git("commit", "-q", "-m", f"Vídeos juntos: {f}")
         for _ in range(4):
             if git("pull", "--rebase", "--autostash", "-q", "origin", "main", check=False).returncode == 0 and \
@@ -141,11 +150,23 @@ def main():
     except Exception:
         pass
     os.makedirs(SAIDA, exist_ok=True)
-    status = {"leilao": leilao, "pronto_em": datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).strftime("%Y-%m-%dT%H:%M:%SZ")}
+    agora = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).strftime("%Y-%m-%dT%H:%M:%SZ")
+    pedido = {}
     try:
-        status["pedido_em"] = json.load(open(os.path.join(RAIZ, "pedido-videos.json"), encoding="utf-8")).get("em")
+        pedido = json.load(open(os.path.join(RAIZ, "pedido-videos.json"), encoding="utf-8"))
     except Exception:
         pass
+    conj = [c for c in ("machos", "femeas", "todos") if c in (pedido.get("conjuntos") or ["machos", "femeas", "todos"])] or ["machos", "femeas", "todos"]
+    # o que não foi pedido continua como estava, mas só se for do mesmo leilão
+    status = {}
+    try:
+        ant = json.load(open(os.path.join(SAIDA, "status.json"), encoding="utf-8"))
+        if ant.get("leilao") == leilao:
+            status = {k: v for k, v in ant.items() if k in ("machos", "femeas", "todos", "tela")}
+    except Exception:
+        pass
+    status.update({"leilao": leilao, "pronto_em": agora, "pedido_em": pedido.get("em"), "feitos": conj})
+    print("Pedido:", ", ".join(conj))
 
     # 1) lista dos vídeos de cada sexo, do lote mais leve ao mais pesado
     por_sexo = {"M": [], "F": []}
@@ -165,11 +186,16 @@ def main():
     for sx in por_sexo:   # sem peso vai para o fim; empate desempata pelo número do lote
         por_sexo[sx].sort(key=lambda t: (t["peso"] <= 0, t["peso"], t["n"]))
     todos = por_sexo["M"] + por_sexo["F"]
+    # só os vídeos que os conjuntos pedidos usam
+    if "todos" in conj:
+        precisa = todos
+    else:
+        precisa = (por_sexo["M"] if "machos" in conj else []) + (por_sexo["F"] if "femeas" in conj else [])
 
     # 2) tamanho da tela: a maioria dos vídeos decide (celular em pé = 1080x1920; deitado = 1920x1080)
     info = {}
     em_pe = deitado = 0
-    for t in todos:
+    for t in precisa:
         w, h, aud = sonda(t["src"])
         info[t["src"]] = (w, h, aud)
         if w and h:
@@ -177,21 +203,24 @@ def main():
             else: deitado += 1
     W, H = (1080, 1920) if em_pe >= deitado else (1920, 1080)
     status["tela"] = f"{W}x{H}"
-    print(f"{len(todos)} vídeos; tela {W}x{H}")
+    print(f"{len(precisa)} vídeos; tela {W}x{H}")
 
     # 3) cada trecho é recodificado UMA vez e reaproveitado nos três jogos
     tmp = tempfile.mkdtemp()
-    for i, t in enumerate(todos):
+    for i, t in enumerate(precisa):
         t["arq"] = os.path.join(tmp, f"t{i:03d}.mp4")
         trecho(t["src"], t["rot"], t["arq"], W, H, info[t["src"]][2])
         t["bytes"] = os.path.getsize(t["arq"])
-        print(f"  {i + 1}/{len(todos)} lote {t['n']:02d}: {t['bytes'] / 1e6:.1f} MB")
+        print(f"  {i + 1}/{len(precisa)} lote {t['n']:02d}: {t['bytes'] / 1e6:.1f} MB")
 
     # 4) apaga os vídeos juntos antigos e grava os novos
+    pedidos = so_conjuntos(conj)
     for f in os.listdir(SAIDA):
-        if ANTIGOS.match(f):
+        if pedidos.match(f):
             os.remove(os.path.join(SAIDA, f))
     for nome, itens in (("machos", por_sexo["M"]), ("femeas", por_sexo["F"]), ("todos", todos)):
+        if nome not in conj:
+            continue
         if not itens:
             status[nome] = {"arquivo": None, "partes": [], "lotes": []}
             print(nome, ": nenhum vídeo")
@@ -210,14 +239,14 @@ def main():
             saida.append({"arquivo": f"juntos/{arq}", "mb": round(os.path.getsize(destino) / 1e6, 1),
                           "trechos": len(grupo), "lotes": sorted({t["n"] for t in grupo})})
         status[nome] = {"arquivo": saida[0]["arquivo"], "partes": saida, "lotes": sorted({t["n"] for t in itens}),
-                        "trechos": len(itens), "mb": round(sum(p["mb"] for p in saida), 1)}
+                        "trechos": len(itens), "mb": round(sum(p["mb"] for p in saida), 1), "pronto_em": agora}
         print(nome, ":", len(itens), "trechos em", len(saida), "parte(s)")
     shutil.rmtree(tmp, ignore_errors=True)
     with open(os.path.join(SAIDA, "status.json"), "w", encoding="utf-8") as f:
         json.dump(status, f, ensure_ascii=False, indent=1)
         f.write("\n")
     if os.environ.get("GITHUB_ACTIONS"):
-        salvar_em_etapas()
+        salvar_em_etapas(conj)
 
 
 if __name__ == "__main__":

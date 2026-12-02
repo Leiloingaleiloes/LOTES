@@ -10,7 +10,7 @@ permissions:
   contents: write
 concurrency:
   group: juntar-videos
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   juntar:
     runs-on: ubuntu-latest
