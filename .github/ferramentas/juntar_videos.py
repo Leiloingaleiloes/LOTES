@@ -10,7 +10,7 @@ Dentro de cada sexo a ordem é do lote MAIS LEVE para o MAIS PESADO (peso médio
 Cada trecho ganha uma faixa em cima com o lote, a quantidade, a raça e o peso.
 Vídeos marcados como ocultos no Lotes ADM ficam de fora.
 
-Qualidade: cada trecho é recodificado uma vez só, em 1080p, com x264 "slow" e CRF 20 (limite de 5 Mbps).
+Qualidade: cada trecho é recodificado uma vez só, em 1080p, com x264 "slow" e CRF 22 (limite de 3,5 Mbps, para o site não passar de 1 GB).
 Isso demora mais, mas não perde nitidez. O GitHub não aceita arquivo de mais de 100 MB, então um vídeo
 muito comprido é dividido em partes (machos-1.mp4, machos-2.mp4...), cada uma com no máximo ~85 MB.
 
@@ -23,7 +23,7 @@ RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SAIDA = os.path.join(RAIZ, "juntos")
 FONTE = next((f for f in ["/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf"] if os.path.exists(f)), None)
 LIMITE_PARTE = 85 * 1000 * 1000   # bytes: o GitHub recusa arquivos acima de 100 MB
-CRF, TETO, BUF, PRESET = "20", "5M", "10M", "slow"
+CRF, TETO, BUF, PRESET = "22", "3500k", "7M", "slow"
 ANTIGOS = re.compile(r"^(machos|femeas|todos)(-\d+)?\.mp4$")   # não mexe em machos-e-femeas.mp4
 
 
