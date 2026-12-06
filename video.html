@@ -36,7 +36,7 @@ G.forEach(function(g){
   var cab=g.l.reduce(function(a,x){return a+x[1];},0);
   var d=document.createElement("div");d.className="g";
   d.innerHTML='<h2>'+g.nome+'</h2><p class="res">'+g.l.length+' lotes · '+cab+' cabeças</p>'+
-   '<div class="desc">'+g.l.map(function(x){return '<span><b>Lote '+dois(x[0])+'</b> · '+dois(x[1])+' · '+x[2]+' kg</span>';}).join("")+'</div>'+
+   '<div class="desc">'+g.l.map(function(x){return '<span><b>Lote '+dois(x[0])+'</b> · '+x[1]+' cab. · '+x[2]+' kg</span>';}).join("")+'</div>'+
    '<video src="'+g.arq+'" controls playsinline preload="metadata"></video>'+
    '<button type="button">Mandar no WhatsApp</button>'+
    '<a class="b" href="'+g.arq+'" download="'+g.nomeArq+'">Baixar o vídeo</a><p class="s"></p>';
