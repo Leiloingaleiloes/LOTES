@@ -1,24 +1,58 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>Vídeo dos lotes · Leiloingá</title>
-<style>body{margin:0;font-family:system-ui,sans-serif;background:#0E1410;color:#fff;text-align:center;padding:16px}
-button,a.b{display:block;box-sizing:border-box;width:100%;max-width:420px;margin:12px auto;padding:20px;border:0;border-radius:14px;font:700 19px system-ui;text-decoration:none}
-button{background:#25D366;color:#062b12}button:disabled{background:#456;color:#cde}a.b{background:#fff;color:#0E1410}
-video{width:100%;max-width:420px;max-height:55vh;border-radius:12px}</style></head><body>
-<h2>Machos e fêmeas</h2>
-<button id="z" disabled>Preparando o vídeo…</button>
-<video src="juntos/machos-e-femeas.mp4" controls playsinline preload="metadata"></video>
-<a class="b" href="juntos/machos-e-femeas.mp4" download="Leiloinga-machos-e-femeas.mp4">Baixar o vídeo</a>
-<p id="s"></p>
+<title>Vídeos dos lotes · Leiloingá</title>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#0E1410;color:#fff;padding:16px 16px 40px}
+.w{max-width:440px;margin:0 auto}
+h1{font-size:20px;margin:4px 0 2px;text-align:center}
+.sub{text-align:center;color:#9fb3a5;font-size:14px;margin:0 0 18px}
+.g{background:#16201a;border-radius:16px;padding:14px;margin:0 0 18px}
+.g h2{margin:0 0 2px;font-size:22px}
+.res{color:#7fe39a;font-size:14px;font-weight:700;margin:0 0 10px}
+.desc{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.desc span{background:#0E1410;border:1px solid #2a3a30;border-radius:999px;padding:5px 10px;font-size:13px;line-height:1.2}
+.desc b{color:#7fe39a}
+video{width:100%;max-height:55vh;border-radius:12px;background:#000;display:block}
+button,a.b{display:block;box-sizing:border-box;width:100%;margin:10px 0 0;padding:17px;border:0;border-radius:14px;font:700 18px system-ui;text-decoration:none;text-align:center}
+button{background:#25D366;color:#062b12}button:disabled{background:#456;color:#cde}
+a.b{background:#fff;color:#0E1410}
+.s{color:#f3c;font-size:13px;min-height:1em;margin:6px 0 0;text-align:center;color:#ffb4b4}
+</style></head><body><div class="w">
+<h1>Vídeos dos lotes</h1>
+<p class="sub">Leilão Especial Fim de Ano · Laranjeiras do Sul · Domingo, 06/12 · 14h30</p>
+<div id="gs"></div>
+</div>
 <script>
-var z=document.getElementById("z"),s=document.getElementById("s"),arq=null;
-fetch("juntos/machos-e-femeas.mp4").then(function(r){if(!r.ok)throw 0;
-  var t=+r.headers.get("content-length")||40371012,l=r.body.getReader(),p=[],n=0;
-  return (function ler(){return l.read().then(function(x){if(x.done)return new File(p,"Leiloinga-machos-e-femeas.mp4",{type:"video/mp4"});
-    p.push(x.value);n+=x.value.length;z.textContent="Preparando o vídeo… "+Math.min(99,Math.round(n/t*100))+"%";return ler();});})();
-}).then(function(f){arq=f;
-  if(navigator.canShare&&navigator.canShare({files:[f]})){z.disabled=false;z.textContent="Mandar no WhatsApp";}
-  else{z.textContent="Use “Baixar o vídeo”";s.textContent="Este navegador não envia o arquivo direto. Abra no Safari ou no Chrome.";}
-}).catch(function(){z.textContent="Não carregou. Atualize a página.";});
-z.onclick=function(){navigator.share({files:[arq]}).catch(function(e){if(e.name!=="AbortError")s.textContent="Não abriu o envio. Toque em “Baixar o vídeo”.";});};
+/* lote, quantidade, peso médio (kg) — na ordem em que aparecem no vídeo */
+var G=[
+ {id:"machos",nome:"Machos",arq:"juntos/machos.mp4",tam:33325319,nomeArq:"Leiloinga-machos-06-12.mp4",
+  l:[[27,6,210],[28,13,196],[39,14,283],[38,9,168],[37,15,163],[25,13,206],[34,10,196],[44,5,113],[58,10,192],[59,12,327],[60,10,403],[74,15,127],[50,10,325],[53,8,164],[47,6,122],[46,13,133],[15,6,243],[29,8,165]]},
+ {id:"femeas",nome:"Fêmeas",arq:"juntos/femeas.mp4",tam:33973687,nomeArq:"Leiloinga-femeas-06-12.mp4",
+  l:[[26,5,212],[14,14,131],[12,18,159],[11,12,188],[10,7,177],[24,12,204],[45,12,211],[56,11,118],[49,9,118],[61,12,181],[51,10,281],[52,10,184],[54,12,159],[67,6,173],[73,7,188],[48,6,131],[57,12,149],[17,6,222]]}
+];
+function dois(n){return n<10?"0"+n:""+n;}
+var box=document.getElementById("gs");
+G.forEach(function(g){
+  var cab=g.l.reduce(function(a,x){return a+x[1];},0);
+  var d=document.createElement("div");d.className="g";
+  d.innerHTML='<h2>'+g.nome+'</h2><p class="res">'+g.l.length+' lotes · '+cab+' cabeças</p>'+
+   '<div class="desc">'+g.l.map(function(x){return '<span><b>Lote '+dois(x[0])+'</b> · '+dois(x[1])+' · '+x[2]+' kg</span>';}).join("")+'</div>'+
+   '<video src="'+g.arq+'" controls playsinline preload="metadata"></video>'+
+   '<button type="button">Mandar no WhatsApp</button>'+
+   '<a class="b" href="'+g.arq+'" download="'+g.nomeArq+'">Baixar o vídeo</a><p class="s"></p>';
+  box.appendChild(d);
+  var bt=d.querySelector("button"),s=d.querySelector(".s"),arq=null;
+  bt.onclick=function(){
+    if(arq){navigator.share({files:[arq]}).catch(function(e){if(e.name!=="AbortError")s.textContent="Não abriu o envio. Toque em “Baixar o vídeo”.";});return;}
+    bt.disabled=true;s.textContent="";bt.textContent="Preparando o vídeo… 0%";
+    fetch(g.arq).then(function(r){if(!r.ok)throw 0;
+      var t=+r.headers.get("content-length")||g.tam,l=r.body.getReader(),p=[],n=0;
+      return (function ler(){return l.read().then(function(x){if(x.done)return new File(p,g.nomeArq,{type:"video/mp4"});
+        p.push(x.value);n+=x.value.length;bt.textContent="Preparando o vídeo… "+Math.min(99,Math.round(n/t*100))+"%";return ler();});})();
+    }).then(function(f){arq=f;bt.disabled=false;
+      if(navigator.canShare&&navigator.canShare({files:[f]}))bt.textContent="Pronto: toque para mandar";
+      else{bt.disabled=true;bt.textContent="Use “Baixar o vídeo”";s.textContent="Este navegador não envia o arquivo direto. Abra no Safari ou no Chrome.";}
+    }).catch(function(){bt.disabled=false;bt.textContent="Mandar no WhatsApp";s.textContent="Não carregou. Toque de novo.";});
+  };
+});
 </script></body></html>
