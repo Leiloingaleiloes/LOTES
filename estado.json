@@ -1,16 +1,4 @@
 {
- "encerrado": true,
- "em": "2026-12-02T15:16:59.238Z",
- "leilao": {
-  "nome": "LEILÃO ESPECIAL FIM DE ANO LARANJEIRAS DO SUL-PR",
-  "data": "06/12/2026"
- },
- "proximo": {
-  "nome": "Leilão Especial Fim de Ano – Gado de Corte",
-  "data": "2026-12-12",
-  "hora": "14:30",
-  "cidade": "Palmital-PR",
-  "banner": "https://www.leiloinga.com.br/uploads/images/2026/09/leilao-especial-fim-de-ano-palmital-pr-131-1790791674.jpeg",
-  "pagina": "https://www.leiloinga.com.br/leilao/leilao-especial-fim-de-ano-palmital-pr-131"
- }
+ "encerrado": false,
+ "em": "2026-12-06T13:04:12.262Z"
 }
