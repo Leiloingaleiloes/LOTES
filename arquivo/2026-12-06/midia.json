@@ -1,4 +1,20 @@
 {
+ "10": {
+  "fotos": [
+   {
+    "src": "arquivo/2026-12-06/lote-10/foto-e1470fcf.jpg",
+    "mini": "arquivo/2026-12-06/lote-10/foto-e1470fcf-mini.jpg"
+   }
+  ]
+ },
+ "11": {
+  "fotos": [
+   {
+    "src": "arquivo/2026-12-06/lote-11/foto-9aabbccd.jpg",
+    "mini": "arquivo/2026-12-06/lote-11/foto-9aabbccd-mini.jpg"
+   }
+  ]
+ },
  "12": {
   "fotos": [
    {
@@ -28,6 +44,14 @@
    {
     "src": "arquivo/2026-12-06/lote-17/foto-f48a9dd4.jpg",
     "mini": "arquivo/2026-12-06/lote-17/foto-f48a9dd4-mini.jpg"
+   }
+  ]
+ },
+ "34": {
+  "fotos": [
+   {
+    "src": "arquivo/2026-12-06/lote-34/foto-a1423e2c.jpg",
+    "mini": "arquivo/2026-12-06/lote-34/foto-a1423e2c-mini.jpg"
    }
   ]
  }
